@@ -229,7 +229,8 @@ task.spawn(function()
 end)
 
 ------------------------------------------------------------------ CULL JARAK RENDER
-local CULL_R = 400
+local CULL_R = 20 -- stud; 20 stud ~= 5.6 m. ganti 6 kalau mau benar-benar 6 stud
+local CULL_TICK = 1
 local cullOrig = {}
 local cullBusy = false
 local function cullPass()
@@ -265,6 +266,13 @@ local function cullPass()
 		cullBusy = false
 	end)
 end
+
+task.spawn(function()
+	while alive do
+		task.wait(CULL_TICK)
+		if S.deco then cullPass() end
+	end
+end)
 
 ------------------------------------------------------------------ KARAKTER PEMAIN LAIN
 local function stripChar(char)
@@ -365,7 +373,7 @@ local GLOBALS = {
 	deco = { name = NAMES.deco, fn = function(f)
 		setQuality(f)
 		try(f, "MeshPartDetailLevel", function() settings().Rendering.MeshPartDetailLevel = Enum.MeshPartDetailLevel.Level04 end)
-		try(f, "Fog", function() Lighting.FogStart = 0 Lighting.FogEnd = 150 end)
+		try(f, "Fog", function() Lighting.FogStart = 0 Lighting.FogEnd = CULL_R end)
 	end },
 	mute = { name = NAMES.mute, fn = function(f)
 		try(f, "MasterVolume", function()
@@ -444,9 +452,6 @@ local function startLoop()
 					if p ~= LocalPlayer and p.Character then pcall(stripChar, p.Character) end
 				end
 				n += 1
-			end
-			if S.deco then
-				cullPass()
 			end
 			if cyc % 5 == 0 then
 				refreshWatch()
